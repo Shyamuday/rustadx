@@ -1,0 +1,36 @@
+# Rust
+/target/
+Cargo.lock
+
+# Logs
+*.log
+logs/
+logs_archive/
+
+# Data files
+data/
+*.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large files
+trading_output.log
+output.log
+test_output.log
+
+# Credentials (keep structure but ignore content)
+trading_credentials.json
+zerodha_session.json
+pipeline_credentials.json
+
+# Temporary files
+*.tmp
+*.temp

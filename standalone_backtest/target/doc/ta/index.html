@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="ta is a Rust library for technical analysis. It provides number of technical indicators that can be used to build trading strategies for stock markets, futures, forex, cryptocurrencies, etc."><title>ta - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2" crossorigin href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-84e720fa.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="ta" data-themes="" data-resource-suffix="" data-rustdoc-version="1.89.0 (29483883e 2025-08-04)" data-channel="1.89.0" data-search-js="search-92309212.js" data-settings-js="settings-5514c975.js" ><script src="../static.files/storage-4e99c027.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-fd3af306.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-32bb7600.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-6580c154.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="mobile-topbar"><button class="sidebar-menu-toggle" title="show sidebar"></button></nav><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../ta/index.html">ta</a><span class="version">0.5.0</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#example" title="Example">Example</a></li><li><a href="#list-of-indicators" title="List of indicators">List of indicators</a></li></ul><h3><a href="#modules">Crate Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#traits" title="Traits">Traits</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><rustdoc-search></rustdoc-search><section id="main-content" class="content"><div class="main-heading"><h1>Crate <span>ta</span><button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/ta/lib.rs.html#1-67">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>ta is a Rust library for technical analysis. It provides number of technical indicators
+that can be used to build trading strategies for stock markets, futures, forex, cryptocurrencies, etc.</p>
+<p>Every indicator is implemented as a data structure with fields, that define parameters and
+state.</p>
+<p>Every indicator implements <a href="trait.Next.html">Next<T></a> and <a href="trait.Reset.html">Reset</a> traits,
+which are the core concept of the library.</p>
+<p>Since <code>Next&lt;T&gt;</code> is a generic trait, most of the indicators can work with both input types: <code>f64</code> and more complex
+structures like <a href="struct.DataItem.html">DataItem</a>.</p>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>Example</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>ta::indicators::ExponentialMovingAverage;
+<span class="kw">use </span>ta::Next;
+
+<span class="comment">// it can return an error, when an invalid period is passed (e.g. 0)
+</span><span class="kw">let </span><span class="kw-2">mut </span>ema = ExponentialMovingAverage::new(<span class="number">3</span>).unwrap();
+
+<span class="macro">assert_eq!</span>(ema.next(<span class="number">2.0</span>), <span class="number">2.0</span>);
+<span class="macro">assert_eq!</span>(ema.next(<span class="number">5.0</span>), <span class="number">3.5</span>);
+<span class="macro">assert_eq!</span>(ema.next(<span class="number">1.0</span>), <span class="number">2.25</span>);
+<span class="macro">assert_eq!</span>(ema.next(<span class="number">6.25</span>), <span class="number">4.25</span>);</code></pre></div>
+<h2 id="list-of-indicators"><a class="doc-anchor" href="#list-of-indicators">§</a>List of indicators</h2>
+<ul>
+<li>Trend
+<ul>
+<li><a href="indicators/struct.ExponentialMovingAverage.html" title="struct ta::indicators::ExponentialMovingAverage">Exponential Moving Average (EMA)</a></li>
+<li><a href="indicators/struct.SimpleMovingAverage.html" title="struct ta::indicators::SimpleMovingAverage">Simple Moving Average (SMA)</a></li>
+</ul>
+</li>
+<li>Oscillators
+<ul>
+<li><a href="indicators/struct.RelativeStrengthIndex.html">Relative Strength Index (RSI)</a></li>
+<li><a href="indicators/struct.FastStochastic.html">Fast Stochastic</a></li>
+<li><a href="indicators/struct.SlowStochastic.html">Slow Stochastic</a></li>
+<li><a href="indicators/struct.MovingAverageConvergenceDivergence.html">Moving Average Convergence Divergence (MACD)</a></li>
+<li><a href="indicators/struct.PercentagePriceOscillator.html">Percentage Price Oscillator (PPO)</a></li>
+<li><a href="indicators/struct.CommodityChannelIndex.html">Commodity Channel Index (CCI)</a></li>
+<li><a href="indicators/struct.MoneyFlowIndex.html">Money Flow Index (MFI)</a></li>
+</ul>
+</li>
+<li>Other
+<ul>
+<li><a href="indicators/struct.StandardDeviation.html">Standard Deviation (SD)</a></li>
+<li><a href="indicators/struct.MeanAbsoluteDeviation.html">Mean Absolute Deviation (MAD)</a></li>
+<li><a href="indicators/struct.BollingerBands.html">Bollinger Bands (BB)</a></li>
+<li><a href="indicators/struct.ChandelierExit.html">Chandelier Exit (CE)</a></li>
+<li><a href="indicators/struct.KeltnerChannel.html">Keltner Channel (KC)</a></li>
+<li><a href="indicators/struct.Maximum.html">Maximum</a></li>
+<li><a href="indicators/struct.Minimum.html">Minimum</a></li>
+<li><a href="indicators/struct.TrueRange.html">True Range</a></li>
+<li><a href="indicators/struct.AverageTrueRange.html">Average True Range (ATR)</a></li>
+<li><a href="indicators/struct.EfficiencyRatio.html">Efficiency Ratio (ER)</a></li>
+<li><a href="indicators/struct.RateOfChange.html">Rate of Change (ROC)</a></li>
+<li><a href="indicators/struct.OnBalanceVolume.html">On Balance Volume (OBV)</a></li>
+</ul>
+</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="errors/index.html" title="mod ta::errors">errors</a></dt><dt><a class="mod" href="indicators/index.html" title="mod ta::indicators">indicators</a></dt></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.DataItem.html" title="struct ta::DataItem">Data<wbr>Item</a></dt><dd>Data item is used as an input for indicators.</dd></dl><h2 id="traits" class="section-header">Traits<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.Close.html" title="trait ta::Close">Close</a></dt><dd>Close price of a particular period.</dd><dt><a class="trait" href="trait.High.html" title="trait ta::High">High</a></dt><dd>Highest price of a particular period.</dd><dt><a class="trait" href="trait.Low.html" title="trait ta::Low">Low</a></dt><dd>Lowest price of a particular period.</dd><dt><a class="trait" href="trait.Next.html" title="trait ta::Next">Next</a></dt><dd>Consumes a data item of type <code>T</code> and returns <code>Output</code>.</dd><dt><a class="trait" href="trait.Open.html" title="trait ta::Open">Open</a></dt><dd>Open price of a particular period.</dd><dt><a class="trait" href="trait.Period.html" title="trait ta::Period">Period</a></dt><dd>Return the period used by the indicator.</dd><dt><a class="trait" href="trait.Reset.html" title="trait ta::Reset">Reset</a></dt><dd>Resets an indicator to the initial state.</dd><dt><a class="trait" href="trait.Volume.html" title="trait ta::Volume">Volume</a></dt><dd>Trading volume of a particular trading period.</dd></dl></section></div></main></body></html>

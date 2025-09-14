@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Server - Mobile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .status-card {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .status-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        
+        .status-running {
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-stopped {
+            background: #f44336;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-start {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-stop {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .logs {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            opacity: 0.8;
+        }
+        
+        .timestamp {
+            color: #ffd700;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Trading Server</h1>
+            <p>Mobile Trading System</p>
+        </div>
+        
+        <div class="status-card">
+            <div class="status-indicator status-stopped" id="statusIndicator"></div>
+            <span id="statusText">Stopped</span>
+            <div id="statusMessage" class="hidden">
+                <p style="margin-top: 10px; font-size: 14px; opacity: 0.8;"></p>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-start" id="startBtn" onclick="startTrading()">
+                <span id="startText">Start Trading</span>
+                <span id="startLoading" class="loading hidden"></span>
+            </button>
+            <button class="btn btn-stop" id="stopBtn" onclick="stopTrading()">
+                <span id="stopText">Stop Trading</span>
+                <span id="stopLoading" class="loading hidden"></span>
+            </button>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="tokenCount">828</div>
+                <div class="stat-label">Tokens</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="signalsCount">0</div>
+                <div class="stat-label">Signals</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="positionsCount">0</div>
+                <div class="stat-label">Positions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="uptime">00:00</div>
+                <div class="stat-label">Uptime</div>
+            </div>
+        </div>
+        
+        <div class="logs">
+            <div class="log-entry"><span class="timestamp">[00:00:00]</span> System initialized</div>
+            <div id="logContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let startTime = null;
+        let uptimeInterval = null;
+        
+        // Initialize WebSocket connection
+        function initWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = function() {
+                addLog('WebSocket connected');
+            };
+            
+            ws.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                handleWebSocketMessage(data);
+            };
+            
+            ws.onclose = function() {
+                addLog('WebSocket disconnected, retrying...');
+                setTimeout(initWebSocket, 3000);
+            };
+            
+            ws.onerror = function(error) {
+                addLog('WebSocket error: ' + error);
+            };
+        }
+        
+        function handleWebSocketMessage(data) {
+            if (data.type === 'status') {
+                updateStatus(data.status);
+            }
+        }
+        
+        function updateStatus(status) {
+            const indicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            
+            if (status === 'running') {
+                indicator.className = 'status-indicator status-running';
+                statusText.textContent = 'Running';
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = false;
+                
+                if (!startTime) {
+                    startTime = new Date();
+                    startUptimeCounter();
+                }
+            } else {
+                indicator.className = 'status-indicator status-stopped';
+                statusText.textContent = 'Stopped';
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+                
+                if (startTime) {
+                    startTime = null;
+                    stopUptimeCounter();
+                }
+            }
+        }
+        
+        function startUptimeCounter() {
+            uptimeInterval = setInterval(() => {
+                if (startTime) {
+                    const elapsed = new Date() - startTime;
+                    const minutes = Math.floor(elapsed / 60000);
+                    const seconds = Math.floor((elapsed % 60000) / 1000);
+                    document.getElementById('uptime').textContent = 
+                        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+        
+        function stopUptimeCounter() {
+            if (uptimeInterval) {
+                clearInterval(uptimeInterval);
+                uptimeInterval = null;
+            }
+            document.getElementById('uptime').textContent = '00:00';
+        }
+        
+        async function startTrading() {
+            showLoading('start');
+            try {
+                const response = await fetch('/api/start', { method: 'POST' });
+                const data = await response.json();
+                addLog(data.message);
+            } catch (error) {
+                addLog('Error starting trading: ' + error);
+            } finally {
+                hideLoading('start');
+            }
+        }
+        
+        async function stopTrading() {
+            showLoading('stop');
+            try {
+                const response = await fetch('/api/stop', { method: 'POST' });
+                const data = await response.json();
+                addLog(data.message);
+            } catch (error) {
+                addLog('Error stopping trading: ' + error);
+            } finally {
+                hideLoading('stop');
+            }
+        }
+        
+        function showLoading(type) {
+            document.getElementById(`${type}Text`).classList.add('hidden');
+            document.getElementById(`${type}Loading`).classList.remove('hidden');
+        }
+        
+        function hideLoading(type) {
+            document.getElementById(`${type}Text`).classList.remove('hidden');
+            document.getElementById(`${type}Loading`).classList.add('hidden');
+        }
+        
+        function addLog(message) {
+            const container = document.getElementById('logContainer');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.innerHTML = `<span class="timestamp">[${timestamp}]</span> ${message}`;
+            container.appendChild(logEntry);
+            container.scrollTop = container.scrollHeight;
+            
+            // Keep only last 20 log entries
+            while (container.children.length > 20) {
+                container.removeChild(container.firstChild);
+            }
+        }
+        
+        // Initialize on page load
+        window.onload = function() {
+            initWebSocket();
+            addLog('Mobile trading server UI loaded');
+        };
+    </script>
+</body>
+</html>

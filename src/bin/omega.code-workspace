@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "../.."
+		},
+		{
+			"path": "../../../pro/rust-trading-bot/kiteconnect"
+		}
+	],
+	"settings": {}
+}
