@@ -10,6 +10,9 @@ logs_archive/
 # Data files
 data/
 *.json
+!trading_credentials.json
+!zerodha_session.json
+!pipeline_credentials.json
 
 # IDE
 .vscode/
